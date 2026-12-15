@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Install dependencies
-        run: yarn install --no-immutable
+        run: yarn install --no-immutable || (cat /tmp/xfs-*/build.log; exit 1)
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
       - name: Build debug APK
