@@ -46,6 +46,7 @@ import {
 import MsalAuth from '../components/MsalAuth';
 import SessionReportModal from '../components/SessionReportModal';
 import Spinner from '../components/Spinner';
+import {copyGsToken} from '../utils/copyGsToken';
 
 const log = debugFactory('HomeScreen');
 
@@ -117,6 +118,17 @@ function HomeScreen({navigation, route}) {
 
   const authentication = useSelector((state: any) => state.authentication);
   const _authentication = React.useRef(authentication);
+
+  const handleCopyGsToken = async () => {
+    try {
+      const tokens = await (
+        _authentication.current as any
+      )?._msal?.getStreamingTokens();
+      copyGsToken(tokens?.xHomeToken?.data?.gsToken);
+    } catch (e) {
+      copyGsToken(undefined);
+    }
+  };
 
   const redirect = useSelector((state: any) => state.redirect);
   const _redirect = React.useRef(redirect);
@@ -1157,6 +1169,13 @@ function HomeScreen({navigation, route}) {
       {showUsbWarnModal && renderUsbWarningModal()}
 
       {showHarmonyModal && renderHarmonyModal()}
+
+      <Button
+        mode="outlined"
+        style={{position: "absolute", top: 8, right: 8, zIndex: 10}}
+        onPress={handleCopyGsToken}>
+        Copy GS_TOKEN
+      </Button>
 
       {renderContent()}
 
