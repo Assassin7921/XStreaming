@@ -15,11 +15,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Install dependencies
-        run: yarn install --immutable || yarn install
-      - name: Build release APK
+        run: yarn install --no-immutable
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+      - name: Build debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: xstreaming-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
