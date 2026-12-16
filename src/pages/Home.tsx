@@ -119,15 +119,21 @@ function HomeScreen({navigation, route}) {
   const authentication = useSelector((state: any) => state.authentication);
   const _authentication = React.useRef(authentication);
 
+    const latestTokensRef = React.useRef<any>(null);
+
   const handleCopyGsToken = async () => {
+    let gsToken: string | undefined;
+    const auth: any = _authentication.current;
     try {
-      const tokens = await (
-        _authentication.current as any
-      )?._msal?.getStreamingTokens();
-      copyGsToken(tokens?.xHomeToken?.data?.gsToken);
-    } catch (e) {
-      copyGsToken(undefined);
+      const fresh =
+        (await auth?.getStreamingToken?.()) ??
+        (await auth?._msal?.getStreamingTokens?.());
+      gsToken = fresh?.xHomeToken?.data?.gsToken;
+    } catch (e) {}
+    if (!gsToken) {
+      gsToken = latestTokensRef.current?.xHomeToken?.data?.gsToken;
     }
+    copyGsToken(gsToken);
   };
 
   const redirect = useSelector((state: any) => state.redirect);
@@ -247,6 +253,7 @@ function HomeScreen({navigation, route}) {
     ) => {
       log.info('Authentication completed');
       webTokenRef.current = _webToken;
+      latestTokensRef.current = _streamingTokens;
       dispatch({
         type: 'SET_STREAMING_TOKEN',
         payload: _streamingTokens,
